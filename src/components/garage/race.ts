@@ -65,7 +65,7 @@ export async function startRace(cars: Car[], container: HTMLElement): Promise<vo
   const winner = await Promise.race(racePromises);
   const winnerCar = cars.find((c) => c.id === winner.id);
   if (winnerCar !== undefined) {
-    showModal(`🏆 ${winnerCar.name} wygrał wyścig! (${winner.time}s)`);
+    showModal(`🏆 ${winnerCar.name} won the race! (${winner.time}s)`);
     await saveWinner(winner.id, winner.time);
   }
 

@@ -75,6 +75,14 @@ function renderGaragePagination(
   });
 }
 
+async function refreshGarageView(
+  view: HTMLElement,
+  paginationWrapper: HTMLElement,
+): Promise<void> {
+  await loadCars(view);
+  refreshPagination(paginationWrapper, view);
+}
+
 export function renderGarageView(container: HTMLElement): void {
   container.innerHTML = '';
   const { garagePage, garageTotal } = getState();
@@ -88,8 +96,12 @@ export function renderGarageView(container: HTMLElement): void {
   const view = document.createElement('div');
   view.className = 'garage-view';
 
+  const listEl = document.createElement('div');
+  listEl.className = 'car-list';
+  const paginationWrapper = document.createElement('div');
+
   renderGarageControls(view, {
-    onRefresh: () => loadCars(view),
+    onRefresh: () => refreshGarageView(view, paginationWrapper),
     onStartRace: () => {
       const listEl = view.querySelector<HTMLElement>('.car-list');
       if (listEl !== null) void startRace(currentCars, listEl);
@@ -100,16 +112,10 @@ export function renderGarageView(container: HTMLElement): void {
     },
   });
 
-  const listEl = document.createElement('div');
-  listEl.className = 'car-list';
-  const paginationWrapper = document.createElement('div');
-
   view.append(listEl, paginationWrapper);
   container.append(heading, pageInfo, view);
 
-  void loadCars(view).then(() => {
-    renderGaragePagination(paginationWrapper, view, garagePage);
-  });
+  void refreshGarageView(view, paginationWrapper);
 }
 
 function refreshPagination(wrapper: HTMLElement, view: HTMLElement): void {
