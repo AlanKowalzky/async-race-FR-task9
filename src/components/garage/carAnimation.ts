@@ -24,7 +24,7 @@ function animate(
 ): void {
   const elapsed = performance.now() - state.startTime;
   const progress = Math.min(elapsed / state.duration, 1);
-  carElement.style.transform = `translateX(${progress * state.trackWidth}px)`;
+  carElement.style.transform = `translateX(${progress * state.trackWidth}px) translateY(-50%)`;
 
   if (progress < 1 && animations.has(id)) {
     state.rafId = requestAnimationFrame(() => animate(carElement, state, id));
@@ -77,7 +77,7 @@ export async function stopCarAnimation(
     animations.delete(id);
   }
   await stopEngine(id);
-  carElement.style.transform = 'translateX(0)';
+  carElement.style.transform = 'translateX(0) translateY(-50%)';
   delete carElement.dataset['broken'];
 }
 
@@ -88,6 +88,6 @@ export function resetCarPosition(carElement: HTMLElement): void {
     cancelAnimationFrame(animState.rafId);
     animations.delete(id);
   }
-  carElement.style.transform = 'translateX(0)';
+  carElement.style.transform = 'translateX(0) translateY(-50%)';
   delete carElement.dataset['broken'];
 }
