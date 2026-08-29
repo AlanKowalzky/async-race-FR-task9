@@ -11,15 +11,14 @@ import type { Car } from '../../types/index.js';
 
 let currentCars: Car[] = [];
 
-async function loadCars(container: HTMLElement): Promise<void> {
-  const { garagePage } = getState();
-  const { items, total } = await getCars(garagePage, GARAGE_PAGE_SIZE);
-  currentCars = items;
-  setState({ garageTotal: total });
-  renderGarageView(container);
+function updateHeading(view: HTMLElement, total: number, page: number): void {
+  const h2 = view.querySelector('h2');
+  const p = view.querySelector('.page-info');
+  if (h2 !== null) h2.textContent = `Garage (${total})`;
+  if (p !== null) p.textContent = `Page #${page}`;
 }
 
-function renderCarList(listEl: HTMLElement): void {
+function renderCarList(listEl: HTMLElement, view: HTMLElement): void {
   listEl.innerHTML = '';
   for (const car of currentCars) {
     const item = createCarItem(car, {
@@ -37,11 +36,22 @@ function renderCarList(listEl: HTMLElement): void {
         } catch (error) {
           if (!(error instanceof HttpError && error.status === 404)) throw error;
         }
-        await loadCars(listEl.closest<HTMLElement>('.garage-view') ?? document.body);
+        await loadCars(view);
       },
     });
     listEl.append(item);
   }
+}
+
+async function loadCars(view: HTMLElement): Promise<void> {
+  const { garagePage } = getState();
+  const { items, total } = await getCars(garagePage, GARAGE_PAGE_SIZE);
+  currentCars = items;
+  setState({ garageTotal: total });
+
+  const listEl = view.querySelector<HTMLElement>('.car-list');
+  if (listEl !== null) renderCarList(listEl, view);
+  updateHeading(view, total, garagePage);
 }
 
 export function renderGarageView(container: HTMLElement): void {
@@ -72,23 +82,43 @@ export function renderGarageView(container: HTMLElement): void {
 
   const listEl = document.createElement('div');
   listEl.className = 'car-list';
-  renderCarList(listEl);
 
-  renderPagination(view, {
+  const paginationWrapper = document.createElement('div');
+
+  view.append(listEl, paginationWrapper);
+  container.append(heading, pageInfo, view);
+
+  void loadCars(view).then(() => {
+    renderPagination(paginationWrapper, {
+      page: garagePage,
+      total: getState().garageTotal,
+      pageSize: GARAGE_PAGE_SIZE,
+      onPrev: () => {
+        setState({ garagePage: getState().garagePage - 1 });
+        void loadCars(view).then(() => refreshPagination(paginationWrapper, view));
+      },
+      onNext: () => {
+        setState({ garagePage: getState().garagePage + 1 });
+        void loadCars(view).then(() => refreshPagination(paginationWrapper, view));
+      },
+    });
+  });
+}
+
+function refreshPagination(wrapper: HTMLElement, view: HTMLElement): void {
+  wrapper.innerHTML = '';
+  const { garagePage, garageTotal } = getState();
+  renderPagination(wrapper, {
     page: garagePage,
     total: garageTotal,
     pageSize: GARAGE_PAGE_SIZE,
     onPrev: () => {
-      setState({ garagePage: garagePage - 1 });
-      void loadCars(view);
+      setState({ garagePage: getState().garagePage - 1 });
+      void loadCars(view).then(() => refreshPagination(wrapper, view));
     },
     onNext: () => {
-      setState({ garagePage: garagePage + 1 });
-      void loadCars(view);
+      setState({ garagePage: getState().garagePage + 1 });
+      void loadCars(view).then(() => refreshPagination(wrapper, view));
     },
   });
-
-  view.append(listEl);
-  container.append(heading, pageInfo, view);
-  void loadCars(view);
 }

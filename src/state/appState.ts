@@ -42,10 +42,28 @@ export function getState(): Readonly<AppState> {
   return state;
 }
 
+const SILENT_KEYS: ReadonlySet<keyof AppState> = new Set([
+  'garageTotal',
+  'winnersTotal',
+  'raceStatus',
+  'createName',
+  'createColor',
+  'updateName',
+  'updateColor',
+]);
+
+function shouldNotify(partial: Partial<AppState>): boolean {
+  return Object.keys(partial).some(
+    (k) => !SILENT_KEYS.has(k as keyof AppState),
+  );
+}
+
 export function setState(partial: Partial<AppState>): void {
   Object.assign(state, partial);
-  for (const listener of listeners) {
-    listener();
+  if (shouldNotify(partial)) {
+    for (const listener of listeners) {
+      listener();
+    }
   }
 }
 
