@@ -18,3 +18,195 @@ body {
   margin: 0 auto;
   padding: 1rem;
 }
+
+/* Header */
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.75rem 0;
+  border-bottom: 2px solid #0f3460;
+  margin-bottom: 1rem;
+}
+
+.app-header h1 {
+  font-size: 1.5rem;
+  color: #e94560;
+}
+
+nav {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* Buttons */
+.btn {
+  padding: 0.4rem 0.8rem;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: opacity 0.2s;
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn--primary  { background: #0f3460; color: #fff; }
+.btn--secondary { background: #16213e; color: #eee; border: 1px solid #0f3460; }
+.btn--danger   { background: #e94560; color: #fff; }
+.btn--race     { background: #533483; color: #fff; padding: 0.5rem 1.2rem; }
+.btn--engine   { background: #0f3460; color: #fff; width: 28px; height: 28px; padding: 0; font-size: 0.75rem; }
+.btn--sm       { padding: 0.25rem 0.5rem; font-size: 0.75rem; }
+
+.nav-btn       { background: #16213e; color: #aaa; border: 1px solid #0f3460; }
+.nav-btn.active { background: #0f3460; color: #fff; }
+
+/* Garage controls */
+.garage-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.controls-form {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.input {
+  padding: 0.4rem 0.6rem;
+  border-radius: 4px;
+  border: 1px solid #0f3460;
+  background: #16213e;
+  color: #eee;
+  flex: 1;
+  min-width: 0;
+}
+
+.color-picker {
+  width: 40px;
+  height: 34px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  padding: 2px;
+  background: #16213e;
+}
+
+.race-controls {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+/* Car list */
+.car-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.car-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  background: #16213e;
+  border-radius: 6px;
+  padding: 0.5rem;
+}
+
+.car-item__controls {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.car-name {
+  font-size: 0.8rem;
+  color: #aaa;
+  padding-left: 0.25rem;
+}
+
+/* Race track */
+.car-track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 40px;
+  background: #0d0d1a;
+  border-radius: 4px;
+  overflow: hidden;
+  border-bottom: 2px dashed #0f3460;
+}
+
+.car-svg {
+  position: absolute;
+  left: 0;
+  will-change: transform;
+  display: flex;
+  align-items: center;
+}
+
+.car-flag {
+  position: absolute;
+  right: 4px;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+/* Pagination */
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 0.75rem 0;
+}
+
+.pagination__info {
+  font-size: 0.85rem;
+  color: #aaa;
+}
+
+.page-info {
+  font-size: 0.85rem;
+  color: #aaa;
+  margin-bottom: 0.5rem;
+}
+
+/* Modal */
+.modal {
+  display: none;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: #533483;
+  color: #fff;
+  padding: 1.5rem 2.5rem;
+  border-radius: 12px;
+  font-size: 1.4rem;
+  font-weight: 700;
+  z-index: 100;
+  box-shadow: 0 8px 32px #0008;
+  cursor: pointer;
+  text-align: center;
+}
+
+.modal--visible {
+  display: block;
+}
+
+/* Responsive 500px */
+@media (max-width: 500px) {
+  .car-svg svg { width: 56px; height: 22px; }
+  .btn--engine  { width: 22px; height: 22px; font-size: 0.65rem; }
+  .btn--race    { padding: 0.4rem 0.7rem; font-size: 0.8rem; }
+  .modal        { font-size: 1rem; padding: 1rem 1.5rem; }
+}
