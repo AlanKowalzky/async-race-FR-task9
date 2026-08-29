@@ -1,6 +1,7 @@
 import './styles/main.css';
 import { renderHeader, updateHeaderButtons } from './components/shared/Header.js';
 import { renderGarageView } from './components/garage/GarageView.js';
+import { renderWinnersView } from './components/winners/WinnersView.js';
 import { getState } from './state/appState.js';
 
 function getAppElement(): HTMLElement {
@@ -26,6 +27,7 @@ function renderView(): void {
   main.innerHTML = '';
   const { currentView } = getState();
   if (currentView === 'garage') renderGarageView(main);
+  else renderWinnersView(main);
   updateHeaderButtons();
 }
 

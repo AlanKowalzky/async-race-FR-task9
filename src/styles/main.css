@@ -210,3 +210,40 @@ nav {
   .btn--race    { padding: 0.4rem 0.7rem; font-size: 0.8rem; }
   .modal        { font-size: 1rem; padding: 1rem 1.5rem; }
 }
+
+/* Winners table */
+.winners-wrapper {
+  overflow-x: auto;
+}
+
+.winners-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.winners-table th,
+.winners-table td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid #0f3460;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.winners-table th {
+  background: #0f3460;
+  color: #eee;
+}
+
+.winners-table th.sortable:hover {
+  background: #16213e;
+  color: #e94560;
+}
+
+.winners-table tr:hover td {
+  background: #16213e;
+}
+
+.winners-table td:nth-child(2) svg {
+  display: block;
+}
