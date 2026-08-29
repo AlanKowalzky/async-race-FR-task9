@@ -1,9 +1,9 @@
 import { getCars, deleteCar } from '../../api/garage.js';
 import { deleteWinner } from '../../api/winners.js';
 import { getState, setState } from '../../state/appState.js';
-import { renderGarageControls, notifySelectCar } from './GarageControls.js';
-import { createCarItem } from './CarItem.js';
-import { renderPagination } from '../shared/Pagination.js';
+import { renderGarageControls, notifySelectCar } from './garageControls.js';
+import { createCarItem } from './carItem.js';
+import { renderPagination } from '../shared/pagination.js';
 import { startRace, resetRace } from './race.js';
 import { GARAGE_PAGE_SIZE } from '../../utils/constants.js';
 import { HttpError } from '../../api/fetchJson.js';
@@ -55,10 +55,29 @@ async function loadCars(view: HTMLElement): Promise<void> {
   updateHeading(view, total, garagePage);
 }
 
+function renderGaragePagination(
+  wrapper: HTMLElement,
+  view: HTMLElement,
+  page: number,
+): void {
+  renderPagination(wrapper, {
+    page,
+    total: getState().garageTotal,
+    pageSize: GARAGE_PAGE_SIZE,
+    onPrev: () => {
+      setState({ garagePage: getState().garagePage - 1 });
+      void loadCars(view).then(() => refreshPagination(wrapper, view));
+    },
+    onNext: () => {
+      setState({ garagePage: getState().garagePage + 1 });
+      void loadCars(view).then(() => refreshPagination(wrapper, view));
+    },
+  });
+}
+
 export function renderGarageView(container: HTMLElement): void {
   container.innerHTML = '';
   const { garagePage, garageTotal } = getState();
-
   const heading = document.createElement('h2');
   heading.textContent = `Garage (${garageTotal})`;
 
@@ -83,43 +102,17 @@ export function renderGarageView(container: HTMLElement): void {
 
   const listEl = document.createElement('div');
   listEl.className = 'car-list';
-
   const paginationWrapper = document.createElement('div');
 
   view.append(listEl, paginationWrapper);
   container.append(heading, pageInfo, view);
 
   void loadCars(view).then(() => {
-    renderPagination(paginationWrapper, {
-      page: garagePage,
-      total: getState().garageTotal,
-      pageSize: GARAGE_PAGE_SIZE,
-      onPrev: () => {
-        setState({ garagePage: getState().garagePage - 1 });
-        void loadCars(view).then(() => refreshPagination(paginationWrapper, view));
-      },
-      onNext: () => {
-        setState({ garagePage: getState().garagePage + 1 });
-        void loadCars(view).then(() => refreshPagination(paginationWrapper, view));
-      },
-    });
+    renderGaragePagination(paginationWrapper, view, garagePage);
   });
 }
 
 function refreshPagination(wrapper: HTMLElement, view: HTMLElement): void {
   wrapper.innerHTML = '';
-  const { garagePage, garageTotal } = getState();
-  renderPagination(wrapper, {
-    page: garagePage,
-    total: garageTotal,
-    pageSize: GARAGE_PAGE_SIZE,
-    onPrev: () => {
-      setState({ garagePage: getState().garagePage - 1 });
-      void loadCars(view).then(() => refreshPagination(wrapper, view));
-    },
-    onNext: () => {
-      setState({ garagePage: getState().garagePage + 1 });
-      void loadCars(view).then(() => refreshPagination(wrapper, view));
-    },
-  });
+  renderGaragePagination(wrapper, view, getState().garagePage);
 }

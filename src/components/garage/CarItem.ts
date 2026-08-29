@@ -42,11 +42,12 @@ async function handleStop(
   setButtonsState(item, false);
 }
 
-export function createCarItem(car: Car, callbacks: CarItemCallbacks): HTMLElement {
-  const item = document.createElement('div');
-  item.className = 'car-item';
-  item.dataset['id'] = String(car.id);
-
+function buildCarControls(
+  car: Car,
+  callbacks: CarItemCallbacks,
+  carEl: HTMLDivElement,
+  item: HTMLElement,
+): HTMLDivElement {
   const controls = document.createElement('div');
   controls.className = 'car-item__controls';
 
@@ -72,7 +73,13 @@ export function createCarItem(car: Car, callbacks: CarItemCallbacks): HTMLElemen
   stopBtn.disabled = true;
 
   controls.append(selectBtn, deleteBtn, startBtn, stopBtn);
+  startBtn.addEventListener('click', () => handleStart(car.id, carEl, item));
+  stopBtn.addEventListener('click', () => handleStop(car.id, carEl, item));
 
+  return controls;
+}
+
+function buildCarTrack(car: Car): { track: HTMLDivElement; carEl: HTMLDivElement } {
   const track = document.createElement('div');
   track.className = 'car-track';
 
@@ -80,19 +87,26 @@ export function createCarItem(car: Car, callbacks: CarItemCallbacks): HTMLElemen
   carEl.className = 'car-svg';
   carEl.innerHTML = svgCar(car.color);
 
-  const name = document.createElement('span');
-  name.className = 'car-name';
-  name.textContent = car.name;
-
   const flag = document.createElement('span');
   flag.className = 'car-flag';
   flag.textContent = '🏁';
 
   track.append(carEl, flag);
+  return { track, carEl };
+}
+
+export function createCarItem(car: Car, callbacks: CarItemCallbacks): HTMLElement {
+  const item = document.createElement('div');
+  item.className = 'car-item';
+  item.dataset['id'] = String(car.id);
+
+  const { track, carEl } = buildCarTrack(car);
+  const controls = buildCarControls(car, callbacks, carEl, item);
+
+  const name = document.createElement('span');
+  name.className = 'car-name';
+  name.textContent = car.name;
+
   item.append(controls, name, track);
-
-  startBtn.addEventListener('click', () => handleStart(car.id, carEl, item));
-  stopBtn.addEventListener('click', () => handleStop(car.id, carEl, item));
-
   return item;
 }

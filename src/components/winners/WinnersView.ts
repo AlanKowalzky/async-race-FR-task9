@@ -1,7 +1,7 @@
 import { getWinners } from '../../api/winners.js';
 import { getState, setState } from '../../state/appState.js';
-import { renderWinnersTable } from './WinnersTable.js';
-import { renderPagination } from '../shared/Pagination.js';
+import { renderWinnersTable } from './winnersTable.js';
+import { renderPagination } from '../shared/pagination.js';
 import { WINNERS_PAGE_SIZE } from '../../utils/constants.js';
 import type { SortField } from '../../types/index.js';
 

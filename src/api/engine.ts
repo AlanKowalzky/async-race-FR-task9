@@ -17,7 +17,8 @@ async function engineRequest(
     throw new HttpError(response.status, `Engine ${status} failed for car ${id}`);
   }
 
-  return response.json() as Promise<EngineStatus>;
+  const payload = (await response.json()) satisfies EngineStatus;
+  return payload;
 }
 
 export async function startEngine(id: number): Promise<EngineStatus> {

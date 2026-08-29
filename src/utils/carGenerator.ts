@@ -9,7 +9,7 @@ function randomItem<T>(array: T[]): T {
 }
 
 function randomColor(): string {
-  const hex = Math.floor(Math.random() * 0xff_ff_ff)
+  const hex = Math.floor(Math.random() * 0xFF_FF_FF)
     .toString(16)
     .padStart(6, '0');
   return `#${hex}`;

@@ -1,5 +1,5 @@
 import { getCar } from '../../api/garage.js';
-import { getState, setState } from '../../state/appState.js';
+import { getState } from '../../state/appState.js';
 import { svgCar } from '../../utils/svgCar.js';
 import type { Winner, SortField, SortOrder } from '../../types/index.js';
 

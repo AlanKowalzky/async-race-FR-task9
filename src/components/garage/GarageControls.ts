@@ -87,18 +87,7 @@ function buildUpdateForm(onRefresh: () => Promise<void>): HTMLElement {
   return form;
 }
 
-export function renderGarageControls(
-  container: HTMLElement,
-  callbacks: GarageControlsCallbacks,
-): void {
-  const { onRefresh, onStartRace, onResetRace } = callbacks;
-  const wrapper = document.createElement('div');
-  wrapper.className = 'garage-controls';
-  wrapper.id = 'garage-controls';
-
-  wrapper.append(buildCreateForm(onRefresh));
-  wrapper.append(buildUpdateForm(onRefresh));
-
+function buildRaceButtons(onStartRace: () => void, onResetRace: () => void): HTMLDivElement {
   const raceRow = document.createElement('div');
   raceRow.className = 'race-controls';
 
@@ -115,18 +104,37 @@ export function renderGarageControls(
   resetRaceBtn.disabled = true;
   resetRaceBtn.addEventListener('click', onResetRace);
 
+  raceRow.append(startRaceBtn, resetRaceBtn);
+  return raceRow;
+}
+
+function buildGenerateButton(onRefresh: () => Promise<void>): HTMLButtonElement {
   const generateBtn = document.createElement('button');
   generateBtn.textContent = `Generate ${GENERATE_COUNT} Cars`;
   generateBtn.className = 'btn btn--secondary';
   generateBtn.addEventListener('click', async () => {
     generateBtn.disabled = true;
     const cars = generateRandomCars();
-    await Promise.all(cars.map((c) => createCar(c)));
+    await Promise.all(cars.map((car) => createCar(car)));
     generateBtn.disabled = false;
     await onRefresh();
   });
+  return generateBtn;
+}
 
-  raceRow.append(startRaceBtn, resetRaceBtn, generateBtn);
+export function renderGarageControls(
+  container: HTMLElement,
+  callbacks: GarageControlsCallbacks,
+): void {
+  const { onRefresh, onStartRace, onResetRace } = callbacks;
+  const wrapper = document.createElement('div');
+  wrapper.className = 'garage-controls';
+  wrapper.id = 'garage-controls';
+
+  wrapper.append(buildCreateForm(onRefresh));
+  wrapper.append(buildUpdateForm(onRefresh));
+  const raceRow = buildRaceButtons(onStartRace, onResetRace);
+  raceRow.append(buildGenerateButton(onRefresh));
   wrapper.append(raceRow);
   container.append(wrapper);
 }

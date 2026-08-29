@@ -1,6 +1,6 @@
 import { startCarAnimation, driveCarAnimation, stopCarAnimation } from './carAnimation.js';
 import { saveWinner } from '../../api/winners.js';
-import { showModal } from '../shared/Modal.js';
+import { showModal } from '../shared/modal.js';
 import type { Car } from '../../types/index.js';
 
 interface RaceResult {
@@ -47,16 +47,19 @@ export async function startRace(cars: Car[], container: HTMLElement): Promise<vo
   const promises = cars.map((car) => {
     const item = container.querySelector<HTMLElement>(`.car-item[data-id="${car.id}"]`);
     const carEl = item?.querySelector<HTMLElement>('.car-svg');
-    if (item === null || item === undefined || carEl === null || carEl === undefined) {
+    if (item == null || carEl == null) {
       return Promise.resolve(null);
     }
     return raceSingleCar(car, carEl, item);
   });
 
   const racePromises = promises.map((p) =>
-    p.then((result) =>
-      result !== null ? result : new Promise<never>(() => undefined),
-    ),
+    p.then((result) => {
+      if (result === null) {
+        return new Promise<never>(() => {});
+      }
+      return result;
+    }),
   );
 
   const winner = await Promise.race(racePromises);
@@ -78,7 +81,7 @@ export async function resetRace(cars: Car[], container: HTMLElement): Promise<vo
     cars.map((car) => {
       const item = container.querySelector<HTMLElement>(`.car-item[data-id="${car.id}"]`);
       const carEl = item?.querySelector<HTMLElement>('.car-svg');
-      if (item === null || item === undefined || carEl === null || carEl === undefined) {
+      if (item == null || carEl == null) {
         return Promise.resolve();
       }
       return stopCarAnimation(car.id, carEl).then(() => setCarButtonsState(item, false));

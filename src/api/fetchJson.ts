@@ -14,7 +14,8 @@ async function fetchJson<T>(path: string, options?: RequestInit): Promise<T> {
     throw new HttpError(response.status, `HTTP ${response.status}: ${path}`);
   }
 
-  return response.json() as Promise<T>;
+  const data = (await response.json()) satisfies T;
+  return data;
 }
 
 export async function fetchJsonWithTotal<T>(
@@ -27,7 +28,7 @@ export async function fetchJsonWithTotal<T>(
   }
 
   const total = Number(response.headers.get('X-Total-Count') ?? '0');
-  const data = (await response.json()) as T;
+  const data = (await response.json()) satisfies T;
 
   return { data, total };
 }

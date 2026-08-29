@@ -1,7 +1,7 @@
 import './styles/main.css';
-import { renderHeader, updateHeaderButtons } from './components/shared/Header.js';
-import { renderGarageView } from './components/garage/GarageView.js';
-import { renderWinnersView } from './components/winners/WinnersView.js';
+import { renderHeader, updateHeaderButtons } from './components/shared/header.js';
+import { renderGarageView } from './components/garage/garageView.js';
+import { renderWinnersView } from './components/winners/winnersView.js';
 import { getState } from './state/appState.js';
 
 function getAppElement(): HTMLElement {

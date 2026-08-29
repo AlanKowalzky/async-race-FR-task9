@@ -42,7 +42,7 @@ export function getState(): Readonly<AppState> {
   return state;
 }
 
-const SILENT_KEYS: ReadonlySet<keyof AppState> = new Set([
+const SILENT_KEYS: ReadonlySet<string> = new Set([
   'currentView',
   'garageTotal',
   'winnersTotal',
@@ -55,9 +55,7 @@ const SILENT_KEYS: ReadonlySet<keyof AppState> = new Set([
 ]);
 
 function shouldNotify(partial: Partial<AppState>): boolean {
-  return Object.keys(partial).some(
-    (k) => !SILENT_KEYS.has(k as keyof AppState),
-  );
+  return Object.keys(partial).some((key) => !SILENT_KEYS.has(key));
 }
 
 export function setState(partial: Partial<AppState>): void {
