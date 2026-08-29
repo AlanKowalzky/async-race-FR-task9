@@ -10,24 +10,26 @@ function getAppElement(): HTMLElement {
   return el;
 }
 
-const app = getAppElement();
-let mainContent: HTMLElement | null = null;
-
-function getMainContent(): HTMLElement {
-  if (mainContent !== null) return mainContent;
+function getOrCreateMain(app: HTMLElement): HTMLElement {
+  const existing = app.querySelector<HTMLElement>('#main-content');
+  if (existing !== null) return existing;
   const main = document.createElement('main');
   main.id = 'main-content';
   app.append(main);
-  mainContent = main;
   return main;
 }
 
-function renderView(): void {
-  const main = getMainContent();
+const app = getAppElement();
+
+export function renderView(): void {
+  const main = getOrCreateMain(app);
   main.innerHTML = '';
   const { currentView } = getState();
-  if (currentView === 'garage') renderGarageView(main);
-  else renderWinnersView(main);
+  if (currentView === 'garage') {
+    renderGarageView(main);
+  } else {
+    renderWinnersView(main);
+  }
   updateHeaderButtons();
 }
 

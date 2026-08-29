@@ -17,6 +17,23 @@ function toggleSort(field: SortField): void {
   if (viewContainer !== null) void loadAndRender(viewContainer);
 }
 
+function buildPagination(container: HTMLElement, total: number): void {
+  const { winnersPage } = getState();
+  renderPagination(container, {
+    page: winnersPage,
+    total,
+    pageSize: WINNERS_PAGE_SIZE,
+    onPrev: () => {
+      setState({ winnersPage: getState().winnersPage - 1 });
+      if (viewContainer !== null) void loadAndRender(viewContainer);
+    },
+    onNext: () => {
+      setState({ winnersPage: getState().winnersPage + 1 });
+      if (viewContainer !== null) void loadAndRender(viewContainer);
+    },
+  });
+}
+
 async function loadAndRender(container: HTMLElement): Promise<void> {
   const { winnersPage, winnersSortField, winnersSortOrder } = getState();
   const { items, total } = await getWinners(
@@ -41,20 +58,7 @@ async function loadAndRender(container: HTMLElement): Promise<void> {
 
   const pageOffset = (winnersPage - 1) * WINNERS_PAGE_SIZE;
   await renderWinnersTable(tableWrapper, items, pageOffset, toggleSort);
-
-  renderPagination(tableWrapper, {
-    page: winnersPage,
-    total,
-    pageSize: WINNERS_PAGE_SIZE,
-    onPrev: () => {
-      setState({ winnersPage: winnersPage - 1 });
-      void loadAndRender(container);
-    },
-    onNext: () => {
-      setState({ winnersPage: winnersPage + 1 });
-      void loadAndRender(container);
-    },
-  });
+  buildPagination(tableWrapper, total);
 
   container.append(heading, pageInfo, tableWrapper);
 }

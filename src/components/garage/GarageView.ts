@@ -1,7 +1,7 @@
 import { getCars, deleteCar } from '../../api/garage.js';
 import { deleteWinner } from '../../api/winners.js';
 import { getState, setState } from '../../state/appState.js';
-import { renderGarageControls } from './GarageControls.js';
+import { renderGarageControls, notifySelectCar } from './GarageControls.js';
 import { createCarItem } from './CarItem.js';
 import { renderPagination } from '../shared/Pagination.js';
 import { startRace, resetRace } from './race.js';
@@ -28,6 +28,7 @@ function renderCarList(listEl: HTMLElement, view: HTMLElement): void {
           updateName: selected.name,
           updateColor: selected.color,
         });
+        notifySelectCar();
       },
       onDelete: async (id) => {
         await deleteCar(id);

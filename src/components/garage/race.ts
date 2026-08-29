@@ -8,35 +8,41 @@ interface RaceResult {
   time: number;
 }
 
+function getRaceButtons(): {
+  startBtn: HTMLButtonElement | null;
+  resetBtn: HTMLButtonElement | null;
+} {
+  return {
+    startBtn: document.querySelector<HTMLButtonElement>('#btn-start-race'),
+    resetBtn: document.querySelector<HTMLButtonElement>('#btn-reset-race'),
+  };
+}
+
+function setCarButtonsState(item: HTMLElement, driving: boolean): void {
+  const startBtn = item.querySelector<HTMLButtonElement>('.btn--start');
+  const stopBtn = item.querySelector<HTMLButtonElement>('.btn--stop');
+  if (startBtn !== null) startBtn.disabled = driving;
+  if (stopBtn !== null) stopBtn.disabled = !driving;
+}
+
 async function raceSingleCar(
   car: Car,
   carEl: HTMLElement,
   item: HTMLElement,
 ): Promise<RaceResult | null> {
-  const startBtn = item.querySelector<HTMLButtonElement>('.btn--start');
-  const stopBtn = item.querySelector<HTMLButtonElement>('.btn--stop');
-  if (startBtn !== null) startBtn.disabled = true;
-  if (stopBtn !== null) stopBtn.disabled = false;
-
+  setCarButtonsState(item, true);
   const startTime = performance.now();
-  const duration = await startCarAnimation(car.id, carEl);
-  void duration;
-
+  await startCarAnimation(car.id, carEl);
   const success = await driveCarAnimation(car.id, carEl);
   if (!success) return null;
-
   const elapsed = (performance.now() - startTime) / 1000;
   return { id: car.id, time: Math.round(elapsed * 100) / 100 };
 }
 
-export async function startRace(
-  cars: Car[],
-  container: HTMLElement,
-): Promise<void> {
-  const startRaceBtn = document.querySelector<HTMLButtonElement>('#btn-start-race');
-  const resetRaceBtn = document.querySelector<HTMLButtonElement>('#btn-reset-race');
-  if (startRaceBtn !== null) startRaceBtn.disabled = true;
-  if (resetRaceBtn !== null) resetRaceBtn.disabled = true;
+export async function startRace(cars: Car[], container: HTMLElement): Promise<void> {
+  const { startBtn, resetBtn } = getRaceButtons();
+  if (startBtn !== null) startBtn.disabled = true;
+  if (resetBtn !== null) resetBtn.disabled = true;
 
   const promises = cars.map((car) => {
     const item = container.querySelector<HTMLElement>(`.car-item[data-id="${car.id}"]`);
@@ -47,12 +53,13 @@ export async function startRace(
     return raceSingleCar(car, carEl, item);
   });
 
-  const winner = await Promise.race(
-    promises.map((p) =>
-      p.then((result) => (result !== null ? result : new Promise<never>(() => undefined))),
+  const racePromises = promises.map((p) =>
+    p.then((result) =>
+      result !== null ? result : new Promise<never>(() => undefined),
     ),
   );
 
+  const winner = await Promise.race(racePromises);
   const winnerCar = cars.find((c) => c.id === winner.id);
   if (winnerCar !== undefined) {
     showModal(`🏆 ${winnerCar.name} wygrał wyścig! (${winner.time}s)`);
@@ -60,16 +67,12 @@ export async function startRace(
   }
 
   await Promise.allSettled(promises);
-  if (resetRaceBtn !== null) resetRaceBtn.disabled = false;
+  if (resetBtn !== null) resetBtn.disabled = false;
 }
 
-export async function resetRace(
-  cars: Car[],
-  container: HTMLElement,
-): Promise<void> {
-  const startRaceBtn = document.querySelector<HTMLButtonElement>('#btn-start-race');
-  const resetRaceBtn = document.querySelector<HTMLButtonElement>('#btn-reset-race');
-  if (resetRaceBtn !== null) resetRaceBtn.disabled = true;
+export async function resetRace(cars: Car[], container: HTMLElement): Promise<void> {
+  const { startBtn, resetBtn } = getRaceButtons();
+  if (resetBtn !== null) resetBtn.disabled = true;
 
   await Promise.allSettled(
     cars.map((car) => {
@@ -78,14 +81,9 @@ export async function resetRace(
       if (item === null || item === undefined || carEl === null || carEl === undefined) {
         return Promise.resolve();
       }
-      const startBtn = item.querySelector<HTMLButtonElement>('.btn--start');
-      const stopBtn = item.querySelector<HTMLButtonElement>('.btn--stop');
-      return stopCarAnimation(car.id, carEl).then(() => {
-        if (startBtn !== null) startBtn.disabled = false;
-        if (stopBtn !== null) stopBtn.disabled = true;
-      });
+      return stopCarAnimation(car.id, carEl).then(() => setCarButtonsState(item, false));
     }),
   );
 
-  if (startRaceBtn !== null) startRaceBtn.disabled = false;
+  if (startBtn !== null) startBtn.disabled = false;
 }

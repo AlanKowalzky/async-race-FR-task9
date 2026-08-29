@@ -29,21 +29,14 @@ function buildColorPicker(value: string): HTMLInputElement {
 function buildCreateForm(onRefresh: () => Promise<void>): HTMLElement {
   const form = document.createElement('div');
   form.className = 'controls-form';
-
   const { createName, createColor } = getState();
   const nameInput = buildInput('Car name', createName);
   const colorPicker = buildColorPicker(createColor);
   const btn = document.createElement('button');
   btn.textContent = 'Create';
   btn.className = 'btn btn--primary';
-
-  nameInput.addEventListener('input', () =>
-    setState({ createName: nameInput.value }),
-  );
-  colorPicker.addEventListener('input', () =>
-    setState({ createColor: colorPicker.value }),
-  );
-
+  nameInput.addEventListener('input', () => setState({ createName: nameInput.value }));
+  colorPicker.addEventListener('input', () => setState({ createColor: colorPicker.value }));
   btn.addEventListener('click', async () => {
     const name = nameInput.value.trim();
     if (name === '') return;
@@ -53,7 +46,6 @@ function buildCreateForm(onRefresh: () => Promise<void>): HTMLElement {
     colorPicker.value = '#000000';
     await onRefresh();
   });
-
   form.append(nameInput, colorPicker, btn);
   return form;
 }
@@ -61,7 +53,6 @@ function buildCreateForm(onRefresh: () => Promise<void>): HTMLElement {
 function buildUpdateForm(onRefresh: () => Promise<void>): HTMLElement {
   const form = document.createElement('div');
   form.className = 'controls-form';
-
   const { updateName, updateColor, updateId } = getState();
   const nameInput = buildInput('Car name', updateName);
   const colorPicker = buildColorPicker(updateColor);
@@ -69,19 +60,26 @@ function buildUpdateForm(onRefresh: () => Promise<void>): HTMLElement {
   btn.textContent = 'Update';
   btn.className = 'btn btn--primary';
   btn.disabled = updateId === null;
+  btn.dataset['updateBtn'] = 'true';
 
-  nameInput.addEventListener('input', () =>
-    setState({ updateName: nameInput.value }),
-  );
-  colorPicker.addEventListener('input', () =>
-    setState({ updateColor: colorPicker.value }),
-  );
+  nameInput.addEventListener('input', () => setState({ updateName: nameInput.value }));
+  colorPicker.addEventListener('input', () => setState({ updateColor: colorPicker.value }));
+
+  form.addEventListener('select-car', () => {
+    const { updateName: name, updateColor: color, updateId: id } = getState();
+    nameInput.value = name;
+    colorPicker.value = color;
+    btn.disabled = id === null;
+  });
 
   btn.addEventListener('click', async () => {
     const { updateId: id, updateName: name, updateColor: color } = getState();
     if (id === null || name.trim() === '') return;
     await updateCar(id, { name: name.trim(), color });
     setState({ updateId: null, updateName: '', updateColor: '#000000' });
+    nameInput.value = '';
+    colorPicker.value = '#000000';
+    btn.disabled = true;
     await onRefresh();
   });
 
@@ -96,6 +94,7 @@ export function renderGarageControls(
   const { onRefresh, onStartRace, onResetRace } = callbacks;
   const wrapper = document.createElement('div');
   wrapper.className = 'garage-controls';
+  wrapper.id = 'garage-controls';
 
   wrapper.append(buildCreateForm(onRefresh));
   wrapper.append(buildUpdateForm(onRefresh));
@@ -130,4 +129,9 @@ export function renderGarageControls(
   raceRow.append(startRaceBtn, resetRaceBtn, generateBtn);
   wrapper.append(raceRow);
   container.append(wrapper);
+}
+
+export function notifySelectCar(): void {
+  const form = document.querySelector<HTMLElement>('#garage-controls .controls-form:nth-child(2)');
+  form?.dispatchEvent(new Event('select-car'));
 }

@@ -43,11 +43,13 @@ export function getState(): Readonly<AppState> {
 }
 
 const SILENT_KEYS: ReadonlySet<keyof AppState> = new Set([
+  'currentView',
   'garageTotal',
   'winnersTotal',
   'raceStatus',
   'createName',
   'createColor',
+  'updateId',
   'updateName',
   'updateColor',
 ]);
